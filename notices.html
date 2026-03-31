@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notice Board — AKSD Residential School</title>
+<meta name="description" content="Official notice board of AKSD Residential School, Deoghar. Exam schedules, holidays, events and important announcements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #071a40; --blue:  #0d2a5e; --accent: #1a4fa0;
+    --gold:   #e8751a; --gold-l:#f5a94e; --cream:  #fff8f0;
+    --green:  #16a34a; --red:   #dc2626; --text:   #1a1a1a;
+    --mid:    #4b5563; --light: #9ca3af; --border: #e5e7eb;
+    --bg:     #f8fafc; --warm:  #fffcf8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,26,64,0.97); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(232,117,26,0.3);
+    padding: 0 5%; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo { width: 36px; height: 36px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 13px; color: white; flex-shrink: 0; }
+  .nav-brand-text { color: var(--cream); font-size: 13px; font-weight: 600; }
+  .nav-brand-text span { color: var(--gold-l); font-size: 10px; font-weight: 400; display: block; letter-spacing: 2px; text-transform: uppercase; }
+  .nav-back { display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+  .nav-back:hover { background: rgba(255,255,255,0.14); color: white; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #040e26 0%, #071a40 55%, #0d2a5e 100%);
+    padding: 56px 5% 80px; position: relative; overflow: hidden;
+  }
+  .hero::before { content: ''; position: absolute; inset: 0; opacity: 0.04; background-image: repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,0.5) 40px,rgba(255,255,255,0.5) 41px), repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,0.5) 40px,rgba(255,255,255,0.5) 41px); }
+  .hero-inner { max-width: 700px; position: relative; z-index: 1; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,117,26,0.15); border: 1px solid rgba(232,117,26,0.4); color: var(--gold-l); padding: 5px 16px; border-radius: 100px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem,4vw,3rem); font-weight: 900; color: var(--cream); line-height: 1.15; margin-bottom: 14px; }
+  .hero h1 em { font-style: italic; color: var(--gold-l); }
+  .hero p { font-size: 0.95rem; color: rgba(253,246,236,0.6); line-height: 1.7; max-width: 520px; }
+
+  /* Live dot */
+  .live-badge { display: inline-flex; align-items: center; gap: 7px; background: rgba(22,163,74,0.15); border: 1px solid rgba(22,163,74,0.35); color: #4ade80; padding: 5px 14px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: 1px; margin-top: 18px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.85)} }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1100px; margin: -36px auto 60px; padding: 0 5%; position: relative; z-index: 10; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    background: white; border-radius: 16px; padding: 18px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .filter-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--mid); white-space: nowrap; }
+  .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .filter-tag {
+    padding: 7px 16px; border-radius: 100px; border: 1.5px solid var(--border);
+    background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 12px;
+    font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .filter-tag:hover { border-color: var(--gold); color: var(--gold); }
+  .filter-tag.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .filter-tag .tag-count { background: rgba(255,255,255,0.2); padding: 1px 6px; border-radius: 100px; font-size: 10px; }
+  .filter-tag:not(.active) .tag-count { background: rgba(0,0,0,0.07); }
+
+  .search-wrap { position: relative; min-width: 220px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 14px 9px 36px; border: 1.5px solid var(--border);
+    border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    color: var(--text); outline: none; transition: all 0.2s; background: var(--bg);
+  }
+  .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,117,26,0.1); background: white; }
+  .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--light); font-size: 14px; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
+  .stat-card { background: white; border-radius: 14px; padding: 18px 20px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 14px; }
+  .stat-icon { font-size: 1.6rem; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--navy); line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--light); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── NOTICE GRID ── */
+  .notices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* Notice Card */
+  .notice-card {
+    background: white; border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden;
+    transition: all 0.3s ease; display: flex; flex-direction: column;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .notice-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); border-color: rgba(232,117,26,0.3); }
+  .notice-card-top { padding: 20px 22px 14px; flex: 1; }
+  .notice-card-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .notice-tag { padding: 3px 10px; border-radius: 100px; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .tag-important { background: rgba(220,38,38,0.1);  color: #dc2626; }
+  .tag-exam      { background: rgba(37,99,235,0.1);  color: #2563eb; }
+  .tag-event     { background: rgba(232,117,26,0.12); color: #c05a0a; }
+  .tag-holiday   { background: rgba(22,163,74,0.1);  color: #16a34a; }
+  .tag-general   { background: rgba(107,114,128,0.1);color: #6b7280; }
+  .notice-new-badge { background: var(--red); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px; animation: blink-new 2s ease-in-out infinite; }
+  @keyframes blink-new { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .notice-date { font-size: 11px; color: var(--light); margin-left: auto; }
+  .notice-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--navy); line-height: 1.4; margin-bottom: 8px; }
+  .notice-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.65; }
+  .notice-card-bottom { padding: 12px 22px; border-top: 1px solid #f3f4f6; display: flex; align-items: center; justify-content: space-between; background: #fafafa; }
+  .notice-attach { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: color 0.2s; }
+  .notice-attach:hover { color: var(--gold); }
+  .notice-tag-pill { font-size: 10px; color: var(--light); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 60px 20px; background: white; border-radius: 16px; border: 1px solid var(--border); }
+  .empty-state .ico { font-size: 3rem; display: block; margin-bottom: 14px; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--navy); margin-bottom: 8px; }
+  .empty-state p { font-size: 0.875rem; color: var(--mid); }
+
+  /* ── LOADING SKELETON ── */
+  .skeleton { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .skel-card { background: white; border-radius: 16px; border: 1px solid var(--border); padding: 22px; }
+  .skel-line { height: 12px; margin-bottom: 10px; }
+  .skel-title { height: 20px; width: 80%; margin-bottom: 12px; }
+  .skel-desc1 { height: 11px; width: 100%; }
+  .skel-desc2 { height: 11px; width: 70%; margin-top: 6px; }
+
+  /* ── LOAD MORE ── */
+  .load-more-wrap { text-align: center; margin-top: 32px; }
+  .btn-load-more {
+    padding: 12px 36px; border-radius: 100px; border: 2px solid var(--border);
+    background: white; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    font-weight: 700; color: var(--mid); cursor: pointer; transition: all 0.2s;
+  }
+  .btn-load-more:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── SIDEBAR ── */
+  .content-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start; }
+  .sidebar { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 80px; }
+  .sidebar-card { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+  .sidebar-head { padding: 14px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(to right, rgba(7,26,64,0.04), transparent); }
+  .sidebar-head h4 { font-size: 0.875rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 7px; }
+  .sidebar-body { padding: 16px 18px; }
+  .category-list { display: flex; flex-direction: column; gap: 6px; }
+  .cat-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 0.875rem; font-weight: 500; color: var(--mid); }
+  .cat-item:hover { background: rgba(232,117,26,0.06); color: var(--gold); }
+  .cat-item.active { background: var(--navy); color: white; }
+  .cat-count { font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.15); padding: 1px 7px; border-radius: 100px; }
+  .cat-item:not(.active) .cat-count { background: rgba(0,0,0,0.07); color: var(--light); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 0; }
+  .recent-item { padding: 11px 0; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: all 0.2s; }
+  .recent-item:last-child { border-bottom: none; }
+  .recent-item:hover .recent-title { color: var(--gold); }
+  .recent-title { font-size: 0.82rem; font-weight: 600; color: var(--navy); line-height: 1.4; margin-bottom: 4px; transition: color 0.2s; }
+  .recent-date { font-size: 10px; color: var(--light); }
+
+  @media(max-width:900px) { .content-wrap { grid-template-columns: 1fr; } .sidebar { position: static; } .stats-strip { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:640px) { .notices-grid { grid-template-columns: 1fr; } .filter-bar { flex-direction: column; align-items: flex-start; } .search-wrap { width: 100%; } .stats-strip { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">AK</div>
+    <div class="nav-brand-text">AKSD Residential School<span>Deoghar, Jharkhand</span></div>
+  </a>
+  <a href="index.html" class="nav-back">← Back to Home</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">📋 Official Announcements</div>
+    <h1>Notice <em>Board</em></h1>
+    <p>Important announcements, exam schedules, holiday declarations and event updates from AKSD Residential School administration.</p>
+    <div class="live-badge"><span class="live-dot"></span> Updated in real-time</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="stat-card"><div class="stat-icon">📋</div><div><div class="stat-num" id="statTotal">—</div><div class="stat-label">Total Notices</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🆕</div><div><div class="stat-num" id="statNew">—</div><div class="stat-label">This Week</div></div></div>
+    <div class="stat-card"><div class="stat-icon">🔴</div><div><div class="stat-num" id="statImportant">—</div><div class="stat-label">Important</div></div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div><div class="stat-num" id="statEvents">—</div><div class="stat-label">Events</div></div></div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <div class="filter-tags">
+      <button class="filter-tag active" onclick="setFilter('all',this)">All Notices <span class="tag-count" id="countAll">0</span></button>
+      <button class="filter-tag" onclick="setFilter('important',this)">🔴 Important <span class="tag-count" id="countImportant">0</span></button>
+      <button class="filter-tag" onclick="setFilter('exam',this)">📝 Exams <span class="tag-count" id="countExam">0</span></button>
+      <button class="filter-tag" onclick="setFilter('event',this)">🎉 Events <span class="tag-count" id="countEvent">0</span></button>
+      <button class="filter-tag" onclick="setFilter('holiday',this)">🎊 Holidays <span class="tag-count" id="countHoliday">0</span></button>
+      <button class="filter-tag" onclick="setFilter('general',this)">📌 General <span class="tag-count" id="countGeneral">0</span></button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search notices..." oninput="onSearch()">
+    </div>
+  </div>
+
+  <!-- Content + Sidebar -->
+  <div class="content-wrap">
+    <!-- Notices Grid -->
+    <div>
+      <div class="notices-grid" id="noticesGrid">
+        <!-- Skeletons while loading -->
+        ${[1,2,3,4].map(()=>`
+        <div class="skel-card">
+          <div class="skeleton skel-line" style="width:60px;height:20px;border-radius:100px;margin-bottom:14px"></div>
+          <div class="skeleton skel-title"></div>
+          <div class="skeleton skel-desc1"></div>
+          <div class="skeleton skel-desc2"></div>
+        </div>`).join('')}
+      </div>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+        <button class="btn-load-more" onclick="loadMore()">Load More Notices</button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Categories -->
+      <div class="sidebar-card">
+        <div class="sidebar-head"><h4>📂 Categories</h4></div>
+        <div class="sidebar-body">
+          <div class="category-list" id="categoryList">
+            <div class="cat-item active" onclick="setFilter('all',null)">All Notices<span class="cat-count" id="sideAll">0</span></div>
+            <div class="cat-item" onclick="setFilter('important',null)">🔴 Important<span class="cat-count" id="sideImportant">0</span></div>
+            <div class="cat-item" onclick="setFilter('exam',null)">📝 Exams<span class="cat-count" id="sideExam">0</span></div>
+            <div class="cat-item" onclick="setFilter('event',null)">🎉 Events<span class="cat-count" id="sideEvent">0</span></div>
+            <div class="cat-item" onclick="setFilter('holiday',null)">🎊 Holidays<span class="cat-count" id="sideHoliday">0</span></div>
+            <div class="cat-item" onclick="setFilter('general',null)">📌 General<span class="cat-count" id="sideGeneral">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent -->
+      <div class="sidebar-card">
+        <div class="sidebar-head"><h4>🕐 Recent Notices</h4></div>
+        <div class="sidebar-body">
+          <div class="recent-list" id="recentList">
+            <div style="font-size:0.82rem;color:var(--light);text-align:center;padding:12px 0">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="sidebar-card">
+        <div class="sidebar-head"><h4>ℹ️ Contact School</h4></div>
+        <div class="sidebar-body" style="font-size:0.85rem;color:var(--mid);line-height:1.8">
+          For queries about any notice, contact the school office:<br><br>
+          <strong style="color:var(--navy)">📞 7903381982</strong><br>
+          <strong style="color:var(--navy)">📞 7903936449</strong><br><br>
+          <span style="font-size:0.78rem;color:var(--light)">Mon–Sun · 7:00 AM – 6:00 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, orderBy, onSnapshot }
+                         from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyAQQBPc3jnZRVBiWoh9hp2xpYz05DUYPWo",
+  authDomain:        "aksd-school.firebaseapp.com",
+  projectId:         "aksd-school",
+  storageBucket:     "aksd-school.firebasestorage.app",
+  messagingSenderId: "553268887755",
+  appId:             "1:553268887755:web:283e78a7be19d7c2899b4e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── STATE ──
+let allNotices    = [];
+let activeFilter  = 'all';
+let searchQuery   = '';
+let visibleCount  = 10;
+const PAGE_SIZE   = 10;
+
+const TAG_CFG = {
+  important: { label:'Important', cls:'tag-important', emoji:'🔴' },
+  exam:      { label:'Exam',      cls:'tag-exam',      emoji:'📝' },
+  event:     { label:'Event',     cls:'tag-event',     emoji:'🎉' },
+  holiday:   { label:'Holiday',   cls:'tag-holiday',   emoji:'🎊' },
+  general:   { label:'General',   cls:'tag-general',   emoji:'📌' },
+};
+
+function fmtDate(s) {
+  if(!s) return '';
+  return new Date(s).toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+}
+function fmtDateShort(s) {
+  if(!s) return '';
+  return new Date(s).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+function isNew7(s) { return s && (new Date() - new Date(s)) < 7 * 864e5; }
+function escH(s) {
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── FIREBASE LISTENER ──
+const q = query(collection(db, 'notices'), orderBy('createdAt', 'desc'));
+onSnapshot(q, (snap) => {
+  allNotices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  updateStats();
+  updateCounts();
+  renderNotices();
+  renderRecent();
+}, (err) => {
+  console.warn('Firebase error:', err.message);
+  showDefaultNotices();
+});
+
+// ── STATS ──
+function updateStats() {
+  document.getElementById('statTotal').textContent     = allNotices.length;
+  document.getElementById('statNew').textContent       = allNotices.filter(n => isNew7(n.date)).length;
+  document.getElementById('statImportant').textContent = allNotices.filter(n => n.tag === 'important').length;
+  document.getElementById('statEvents').textContent    = allNotices.filter(n => n.tag === 'event').length;
+}
+
+function updateCounts() {
+  const counts = { all: allNotices.length, important:0, exam:0, event:0, holiday:0, general:0 };
+  allNotices.forEach(n => { if(counts[n.tag] !== undefined) counts[n.tag]++; });
+  Object.keys(counts).forEach(k => {
+    const el  = document.getElementById('count' + k.charAt(0).toUpperCase() + k.slice(1));
+    const el2 = document.getElementById('side'  + k.charAt(0).toUpperCase() + k.slice(1));
+    if(el)  el.textContent  = counts[k];
+    if(el2) el2.textContent = counts[k];
+  });
+}
+
+// ── FILTER & SEARCH ──
+window.setFilter = function(tag, btn) {
+  activeFilter = tag;
+  visibleCount = PAGE_SIZE;
+
+  // Update filter bar buttons
+  document.querySelectorAll('.filter-tag').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  // Update sidebar categories
+  document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+  // Find matching cat-item by onclick content
+  document.querySelectorAll('.cat-item').forEach(c => {
+    if(c.getAttribute('onclick').includes(`'${tag}'`)) c.classList.add('active');
+  });
+
+  renderNotices();
+};
+
+window.onSearch = function() {
+  searchQuery  = document.getElementById('searchInput').value.toLowerCase().trim();
+  visibleCount = PAGE_SIZE;
+  renderNotices();
+};
+
+window.loadMore = function() {
+  visibleCount += PAGE_SIZE;
+  renderNotices();
+};
+
+// ── RENDER ──
+function getFiltered() {
+  return allNotices.filter(n => {
+    const matchTag    = activeFilter === 'all' || n.tag === activeFilter;
+    const matchSearch = !searchQuery ||
+      (n.title || '').toLowerCase().includes(searchQuery) ||
+      (n.desc  || '').toLowerCase().includes(searchQuery);
+    return matchTag && matchSearch;
+  });
+}
+
+function renderNotices() {
+  const filtered = getFiltered();
+  const visible  = filtered.slice(0, visibleCount);
+  const grid     = document.getElementById('noticesGrid');
+  const lmWrap   = document.getElementById('loadMoreWrap');
+
+  if(!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <span class="ico">🔍</span>
+      <h3>No notices found</h3>
+      <p>${searchQuery ? `No results for "${searchQuery}". Try a different search.` : 'No notices in this category yet.'}</p>
+    </div>`;
+    lmWrap.style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = visible.map((n, i) => {
+    const cfg     = TAG_CFG[n.tag] || TAG_CFG.general;
+    const isNew   = n.isNew || isNew7(n.date);
+    const attach  = n.fileUrl
+      ? `<a class="notice-attach" href="${escH(n.fileUrl)}" target="_blank">📎 ${escH(n.fileName || 'Attachment')}</a>`
+      : '<span></span>';
+    return `<div class="notice-card" style="animation-delay:${(i%4)*0.07}s">
+      <div class="notice-card-top">
+        <div class="notice-card-meta">
+          <span class="notice-tag ${cfg.cls}">${cfg.emoji} ${cfg.label}</span>
+          ${isNew ? '<span class="notice-new-badge">NEW</span>' : ''}
+          ${n.date ? `<span class="notice-date">📅 ${fmtDateShort(n.date)}</span>` : ''}
+        </div>
+        <div class="notice-title">${escH(n.title)}</div>
+        ${n.desc ? `<div class="notice-desc">${escH(n.desc)}</div>` : ''}
+      </div>
+      <div class="notice-card-bottom">
+        ${attach}
+        <span class="notice-tag-pill">${fmtDate(n.date)}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  lmWrap.style.display = filtered.length > visibleCount ? 'block' : 'none';
+}
+
+// ── RECENT SIDEBAR ──
+function renderRecent() {
+  const list = document.getElementById('recentList');
+  const top5 = allNotices.slice(0, 5);
+  if(!top5.length) { list.innerHTML = '<div style="font-size:0.82rem;color:var(--light);text-align:center;padding:12px 0">No notices yet.</div>'; return; }
+  list.innerHTML = top5.map(n => {
+    const cfg = TAG_CFG[n.tag] || TAG_CFG.general;
+    return `<div class="recent-item" onclick="document.getElementById('searchInput').value='${escH(n.title.split(' ')[0])}';onSearch()">
+      <div class="recent-title">${cfg.emoji} ${escH(n.title)}</div>
+      <div class="recent-date">${fmtDateShort(n.date)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── DEFAULT NOTICES (if Firebase not configured) ──
+function showDefaultNotices() {
+  allNotices = [
+    { id:'1', title:'Admissions Open – Session 2026–27', desc:'Nursery to Class 10. Day Scholar & Residential options. Contact school office for details.', tag:'important', date:'2026-03-18', isNew:true },
+    { id:'2', title:'Annual Sports Day – 28 March 2026', desc:'All students report in sports uniform by 8:00 AM. Parents warmly welcome to attend.', tag:'event', date:'2026-03-10', isNew:true },
+    { id:'3', title:'Unit Test Schedule – April 2026', desc:'Tests begin 1st April. Syllabus shared in class. Prepare all subjects thoroughly.', tag:'exam', date:'2026-03-05', isNew:false },
+    { id:'4', title:'School Holiday – Holi', desc:'School closed 14th March on account of Holi festival. Resumes 17th March.', tag:'holiday', date:'2026-03-01', isNew:false },
+    { id:'5', title:'Parent-Teacher Meeting', desc:'PTM scheduled for 22nd March. All parents are requested to attend at 10:00 AM.', tag:'event', date:'2026-02-28', isNew:false },
+    { id:'6', title:'Republic Day Celebration', desc:'Republic Day celebrated with flag hoisting and cultural programmes. All students to attend in school uniform.', tag:'event', date:'2026-01-26', isNew:false },
+  ];
+  updateStats(); updateCounts(); renderNotices(); renderRecent();
+}
+</script>
+
+<!-- Inline template for skeleton (replaced by JS) -->
+<script>
+// Replace skeleton template string with actual skeletons
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('noticesGrid');
+  if(grid && grid.innerHTML.includes('${')) {
+    grid.innerHTML = [1,2,3,4].map(()=>`
+      <div class="skel-card">
+        <div class="skeleton skel-line" style="width:60px;height:20px;border-radius:100px;margin-bottom:14px"></div>
+        <div class="skeleton skel-title"></div>
+        <div class="skeleton skel-desc1"></div>
+        <div class="skeleton skel-desc2"></div>
+      </div>`).join('');
+  }
+});
+</script>
+</body>
+</html>

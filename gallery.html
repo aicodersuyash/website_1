@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Gallery — AKSD Residential School</title>
+<meta name="description" content="Photo gallery of AKSD Residential School, Deoghar — campus life, events, sports day, cultural programmes and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#071a40;--blue:#0d2a5e;--accent:#1a4fa0;
+    --gold:#e8751a;--gold-l:#f5a94e;--cream:#fff8f0;
+    --mid:#4b5563;--light:#9ca3af;--border:#e5e7eb;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:#0a0a0a;color:#fff;min-height:100vh;}
+
+  /* NAVBAR */
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(7,26,64,0.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(232,117,26,0.3);padding:0 5%;height:64px;display:flex;align-items:center;justify-content:space-between;}
+  .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  .nav-logo{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:900;font-size:13px;color:white;flex-shrink:0;}
+  .nav-brand-text{color:var(--cream);font-size:13px;font-weight:600;}
+  .nav-brand-text span{color:var(--gold-l);font-size:10px;font-weight:400;display:block;letter-spacing:2px;text-transform:uppercase;}
+  .nav-right{display:flex;align-items:center;gap:10px;}
+  .photo-badge{background:rgba(232,117,26,0.2);border:1px solid rgba(232,117,26,0.4);color:var(--gold-l);padding:5px 12px;border-radius:100px;font-size:11px;font-weight:600;}
+  .nav-back{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);padding:7px 16px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;transition:all 0.2s;}
+  .nav-back:hover{background:rgba(255,255,255,0.14);color:white;}
+
+  /* HERO */
+  .hero{min-height:380px;display:flex;align-items:flex-end;background:linear-gradient(to bottom,#040e26,#071a40 45%,#0d2a5e 75%,rgba(13,42,94,0.15));padding:100px 5% 52px;position:relative;overflow:hidden;}
+  .hero-pattern{position:absolute;inset:0;opacity:0.035;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.3) 0,rgba(255,255,255,0.3) 1px,transparent 0,transparent 50%);background-size:18px 18px;}
+  .hero-glow{position:absolute;top:-80px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(232,117,26,0.1) 0%,transparent 70%);pointer-events:none;}
+  .hero-inner{position:relative;z-index:1;max-width:680px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(232,117,26,0.15);border:1px solid rgba(232,117,26,0.4);color:var(--gold-l);padding:5px 16px;border-radius:100px;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:900;color:white;line-height:1.12;margin-bottom:14px;}
+  .hero h1 em{font-style:italic;color:var(--gold-l);}
+  .hero p{font-size:0.93rem;color:rgba(255,255,255,0.52);line-height:1.7;max-width:480px;}
+
+  /* FILTER BAR */
+  .filter-bar{background:#111;border-bottom:1px solid rgba(255,255,255,0.06);padding:0 5%;position:sticky;top:64px;z-index:100;}
+  .filter-inner{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:13px 0;scrollbar-width:none;}
+  .filter-inner::-webkit-scrollbar{display:none;}
+  .filter-chip{padding:7px 18px;border-radius:100px;border:1.5px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .filter-chip:hover{border-color:rgba(232,117,26,0.5);color:var(--gold-l);}
+  .filter-chip.active{background:var(--gold);border-color:var(--gold);color:white;}
+
+  /* GALLERY MAIN */
+  .gallery-main{background:#0a0a0a;padding:30px 5% 64px;}
+  .gallery-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+  .showing-text{font-size:0.82rem;color:rgba(255,255,255,0.35);}
+  .showing-text strong{color:rgba(255,255,255,0.75);}
+  .view-toggle{display:flex;gap:4px;}
+  .view-btn{width:34px;height:34px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.35);font-size:15px;transition:all 0.2s;}
+  .view-btn.active{background:var(--gold);border-color:var(--gold);color:white;}
+  .view-btn:hover:not(.active){border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.65);}
+
+  /* MASONRY */
+  .masonry{columns:4;column-gap:10px;}
+  .masonry.c3{columns:3;}
+  .masonry.c2{columns:2;}
+  .masonry.c1{columns:1;}
+
+  .m-item{break-inside:avoid;margin-bottom:10px;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;background:#1a1a1a;transition:transform 0.3s,box-shadow 0.3s;animation:popIn 0.4s ease both;}
+  @keyframes popIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+  .m-item:hover{transform:scale(1.025);box-shadow:0 10px 36px rgba(0,0,0,0.6);z-index:2;}
+  .m-item img{width:100%;height:auto;display:block;transition:transform 0.45s;}
+  .m-item:hover img{transform:scale(1.06);}
+  .m-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.72) 0%,rgba(0,0,0,0.05) 45%,transparent 100%);opacity:0;transition:opacity 0.3s;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;}
+  .m-item:hover .m-overlay{opacity:1;}
+  .m-name{color:white;font-size:0.8rem;font-weight:600;line-height:1.35;}
+
+  /* Placeholder */
+  .m-placeholder{break-inside:avoid;margin-bottom:10px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,0.25);min-height:170px;}
+  .m-placeholder .p-icon{font-size:1.8rem;}
+  .m-placeholder .p-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;}
+
+  /* Skeleton */
+  .m-skel{break-inside:avoid;margin-bottom:10px;border-radius:10px;overflow:hidden;}
+  .skel{background:linear-gradient(90deg,#161616 25%,#212121 50%,#161616 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* Empty */
+  .empty-state{text-align:center;padding:80px 20px;color:rgba(255,255,255,0.35);}
+  .empty-state .ico{font-size:3.5rem;display:block;margin-bottom:14px;}
+  .empty-state h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:rgba(255,255,255,0.6);margin-bottom:8px;}
+  .empty-state p{font-size:0.875rem;}
+
+  /* Load more */
+  .load-more{text-align:center;margin-top:36px;}
+  .btn-more{padding:11px 40px;border-radius:100px;border:1.5px solid rgba(255,255,255,0.13);background:transparent;font-family:'DM Sans',sans-serif;font-size:0.875rem;font-weight:700;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s;}
+  .btn-more:hover{border-color:var(--gold);color:var(--gold-l);}
+
+  /* LIGHTBOX */
+  .lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;}
+  .lightbox.open{display:flex;}
+  .lb-inner{position:relative;max-width:90vw;max-height:88vh;display:flex;flex-direction:column;align-items:center;}
+  .lb-img{max-width:100%;max-height:80vh;border-radius:10px;object-fit:contain;box-shadow:0 20px 80px rgba(0,0,0,0.8);}
+  .lb-close{position:fixed;top:18px;right:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:rgba(255,255,255,0.8);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:10;}
+  .lb-close:hover{background:rgba(255,255,255,0.2);color:white;}
+  .lb-caption{margin-top:14px;color:rgba(255,255,255,0.7);font-size:0.875rem;font-weight:500;text-align:center;max-width:500px;}
+  .lb-nav{position:fixed;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:white;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .lb-nav:hover{background:rgba(255,255,255,0.22);}
+  .lb-nav.prev{left:14px;}
+  .lb-nav.next{right:14px;}
+  .lb-counter{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.45);font-size:0.8rem;background:rgba(0,0,0,0.5);padding:5px 14px;border-radius:100px;}
+
+  @media(max-width:960px){.masonry{columns:3;}}
+  @media(max-width:640px){.masonry{columns:2;}.hero{padding-top:90px;}}
+  @media(max-width:380px){.masonry{columns:1;}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div class="nav-logo">AK</div>
+    <div class="nav-brand-text">AKSD Residential School<span>Deoghar, Jharkhand</span></div>
+  </a>
+  <div class="nav-right">
+    <span class="photo-badge" id="photoBadge">📷 Gallery</span>
+    <a href="index.html" class="nav-back">← Back to Home</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">📷 Campus Life</div>
+    <h1>Life at <em>AKSD</em></h1>
+    <p>A glimpse into the vibrant world of AKSD — from morning assemblies and sports championships to cultural celebrations and everyday learning moments.</p>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <button class="filter-chip active" onclick="setFilter('all',this)">All Photos</button>
+    <button class="filter-chip" onclick="setFilter('sports',this)">⚽ Sports</button>
+    <button class="filter-chip" onclick="setFilter('cultural',this)">🎭 Cultural</button>
+    <button class="filter-chip" onclick="setFilter('events',this)">🎊 Events</button>
+    <button class="filter-chip" onclick="setFilter('campus',this)">🏫 Campus</button>
+    <button class="filter-chip" onclick="setFilter('academic',this)">📚 Academic</button>
+    <button class="filter-chip" onclick="setFilter('nature',this)">🌿 Nature</button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-main">
+  <div class="gallery-toolbar">
+    <div class="showing-text">Showing <strong id="showCount">—</strong> photos</div>
+    <div class="view-toggle">
+      <button class="view-btn" title="4 columns" onclick="setCols(4,this)">⊞</button>
+      <button class="view-btn active" title="3 columns" onclick="setCols(3,this)">⊟</button>
+      <button class="view-btn" title="2 columns" onclick="setCols(2,this)">▣</button>
+    </div>
+  </div>
+
+  <div class="masonry c3" id="masonryGrid">
+    <!-- Skeletons filled by JS -->
+  </div>
+
+  <div class="load-more" id="loadMoreWrap" style="display:none">
+    <button class="btn-more" onclick="loadMore()">Load More Photos</button>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <button class="lb-nav prev" id="lbPrev" onclick="navLB(-1)">‹</button>
+  <button class="lb-nav next" id="lbNext" onclick="navLB(1)">›</button>
+  <div class="lb-inner">
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+  <div class="lb-counter" id="lbCounter"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, orderBy, onSnapshot }
+                         from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyAQQBPc3jnZRVBiWoh9hp2xpYz05DUYPWo",
+  authDomain:        "aksd-school.firebaseapp.com",
+  projectId:         "aksd-school",
+  storageBucket:     "aksd-school.firebasestorage.app",
+  messagingSenderId: "553268887755",
+  appId:             "1:553268887755:web:283e78a7be19d7c2899b4e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+let allPhotos   = [];
+let filtered    = [];
+let activeTag   = 'all';
+let visible     = 20;
+let lbIdx       = 0;
+const PG        = 20;
+
+// Tag keyword map for auto-filtering by photo name
+const tagKeys = {
+  sports:   ['sport','football','cricket','race','game','match','play','gym','athletics','badminton'],
+  cultural: ['cultural','dance','drama','music','programme','stage','perform','folk','art'],
+  events:   ['day','event','celebration','republic','independence','holi','diwali','function','annual'],
+  campus:   ['campus','school','building','gate','ground','hostel','library','classroom','lab'],
+  academic: ['study','exam','award','result','prize','academic','science','math','class'],
+  nature:   ['nature','tree','garden','flower','green','trikut','hill','forest','outdoor'],
+};
+
+function esc(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Firebase listener
+const q = query(collection(db,'gallery'), orderBy('uploadedAt','desc'));
+onSnapshot(q, snap=>{
+  allPhotos = snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('photoBadge').textContent = `📷 ${allPhotos.length} Photos`;
+  applyFilter();
+}, ()=>{ renderPlaceholders(); });
+
+// Filter
+window.setFilter = function(tag, btn){
+  activeTag = tag; visible = PG;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  applyFilter();
+};
+
+function applyFilter(){
+  if(activeTag==='all'){ filtered=[...allPhotos]; }
+  else{
+    const kws = tagKeys[activeTag]||[];
+    filtered = allPhotos.filter(p=> kws.some(k=>(p.name||'').toLowerCase().includes(k)));
+    if(!filtered.length) filtered=[...allPhotos]; // fallback if no match
+  }
+  render();
+}
+
+// Columns
+window.setCols = function(n, btn){
+  const g = document.getElementById('masonryGrid');
+  g.className = `masonry c${n}`;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+};
+
+// Render
+function render(){
+  const grid = document.getElementById('masonryGrid');
+  const lmw  = document.getElementById('loadMoreWrap');
+  const vis  = filtered.slice(0, visible);
+
+  document.getElementById('showCount').textContent = Math.min(visible,filtered.length)+' / '+filtered.length;
+
+  if(!allPhotos.length){ renderPlaceholders(); return; }
+  if(!vis.length){
+    grid.innerHTML=`<div class="empty-state" style="column-span:all"><span class="ico">📷</span><h3>No photos yet</h3><p>Photos will appear here once uploaded by the school.</p></div>`;
+    lmw.style.display='none'; return;
+  }
+
+  grid.innerHTML = vis.map((p,i)=>
+    `<div class="m-item" onclick="openLB(${i})" style="animation-delay:${(i%8)*0.04}s">
+      <img src="${esc(p.src)}" alt="${esc(p.name)}" loading="lazy">
+      <div class="m-overlay"><div class="m-name">${esc(p.name)}</div></div>
+    </div>`
+  ).join('');
+  lmw.style.display = filtered.length > visible ? 'block' : 'none';
+}
+
+window.loadMore = function(){ visible+=PG; render(); };
+
+function renderPlaceholders(){
+  const items=[{i:'🏫',l:'Campus'},{i:'🇮🇳',l:'Republic Day'},{i:'🎭',l:'Cultural Programme'},{i:'🎊',l:'Annual Function'},{i:'⚽',l:'Sports Day'},{i:'🧘',l:'Yoga Day'},{i:'🏆',l:'Award Ceremony'},{i:'🌿',l:'Nature Walk'}];
+  document.getElementById('masonryGrid').innerHTML=items.map(x=>`<div class="m-placeholder"><div class="p-icon">${x.i}</div><div class="p-label">${x.l}</div></div>`).join('');
+  document.getElementById('showCount').textContent='—';
+  document.getElementById('loadMoreWrap').style.display='none';
+}
+
+// Lightbox
+window.openLB = function(i){ lbIdx=i; updateLB(); document.getElementById('lightbox').classList.add('open'); document.body.style.overflow='hidden'; };
+window.closeLB = function(){ document.getElementById('lightbox').classList.remove('open'); document.getElementById('lbImg').src=''; document.body.style.overflow=''; };
+window.navLB = function(d){ lbIdx=Math.max(0,Math.min(filtered.length-1,lbIdx+d)); updateLB(); };
+
+function updateLB(){
+  const p=filtered[lbIdx]; if(!p) return;
+  document.getElementById('lbImg').src=p.src;
+  document.getElementById('lbCaption').textContent=p.name||'';
+  document.getElementById('lbCounter').textContent=`${lbIdx+1} / ${filtered.length}`;
+  document.getElementById('lbPrev').style.display=lbIdx>0?'flex':'none';
+  document.getElementById('lbNext').style.display=lbIdx<filtered.length-1?'flex':'none';
+}
+
+// Keyboard & swipe
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lightbox').classList.contains('open')) return;
+  if(e.key==='Escape') closeLB();
+  if(e.key==='ArrowRight') navLB(1);
+  if(e.key==='ArrowLeft')  navLB(-1);
+});
+let tx=0;
+document.getElementById('lightbox').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.getElementById('lightbox').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)navLB(dx<0?1:-1);});
+document.getElementById('lightbox').addEventListener('click',e=>{ if(e.target===document.getElementById('lightbox')) closeLB(); });
+
+// Show skeletons on load
+(function(){
+  const g=document.getElementById('masonryGrid');
+  const heights=[180,230,160,250,200,175,220,190,210,165];
+  g.innerHTML=heights.map(h=>`<div class="m-skel"><div class="skel" style="height:${h}px;border-radius:10px"></div></div>`).join('');
+})();
+</script>
+</body>
+</html>

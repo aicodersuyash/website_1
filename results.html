@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Results — AKSD Residential School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #071a40; --blue:  #0d2a5e; --accent: #1a4fa0;
+    --gold:    #e8751a; --gold-l:#f5a94e; --cream:  #fff8f0;
+    --green:   #16a34a; --red:   #dc2626; --text:   #1a1a1a;
+    --mid:     #4b5563; --light: #9ca3af; --border: #e5e7eb;
+    --bg:      #f8fafc; --warm:  #fffcf8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,26,64,0.97); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(232,117,26,0.3);
+    padding: 0 5%; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-brand-text { color: var(--cream); font-size: 13px; font-weight: 600; }
+  .nav-brand-text span { color: var(--gold-l); font-size: 10px; font-weight: 400; display: block; letter-spacing: 2px; text-transform: uppercase; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .nav-back {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7); padding: 7px 16px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.2s;
+  }
+  .nav-back:hover { background: rgba(255,255,255,0.14); color: white; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #040e26 0%, #071a40 50%, #0d2a5e 100%);
+    padding: 56px 5% 48px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; opacity: 0.04;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.5) 40px, rgba(255,255,255,0.5) 41px),
+                      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.5) 40px, rgba(255,255,255,0.5) 41px);
+  }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,117,26,0.15); border: 1px solid rgba(232,117,26,0.4); color: var(--gold-l); padding: 5px 16px; border-radius: 100px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 900; color: var(--cream); margin-bottom: 10px; }
+  .hero p { font-size: 0.95rem; color: rgba(253,246,236,0.6); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+  /* ── SEARCH PANEL ── */
+  .search-panel { max-width: 860px; margin: -28px auto 0; position: relative; z-index: 10; padding: 0 5%; }
+  .search-card {
+    background: white; border-radius: 20px; padding: 36px 32px;
+    box-shadow: 0 16px 60px rgba(0,0,0,0.12); border: 1px solid var(--border);
+  }
+  .search-card h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .step-group { display: flex; flex-direction: column; gap: 6px; }
+  .step-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mid); display: flex; align-items: center; gap: 6px; }
+  .step-num { width: 18px; height: 18px; border-radius: 50%; background: var(--navy); color: white; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-select, .step-input {
+    width: 100%; padding: 11px 14px; border: 2px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text);
+    outline: none; transition: border-color 0.25s, box-shadow 0.25s; background: var(--bg);
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .step-input { background-image: none; }
+  .step-select:focus, .step-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,117,26,0.1); background-color: white; }
+  .step-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .search-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; }
+  .search-input-wrap { position: relative; }
+  .search-input-wrap input { width: 100%; padding: 13px 16px 13px 44px; border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); outline: none; transition: all 0.25s; background: var(--bg); }
+  .search-input-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,117,26,0.1); background: white; }
+  .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--light); font-size: 16px; }
+  .btn-search {
+    padding: 13px 28px; background: linear-gradient(135deg, var(--gold), #c05a0a);
+    color: white; border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 4px 14px rgba(232,117,26,0.35); white-space: nowrap;
+  }
+  .btn-search:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,117,26,0.45); }
+  .btn-search:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .search-hint { font-size: 0.8rem; color: var(--light); margin-top: 10px; text-align: center; }
+
+  /* ── AVAILABLE TERMS ── */
+  .terms-section { max-width: 860px; margin: 28px auto 0; padding: 0 5%; }
+  .terms-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mid); margin-bottom: 12px; }
+  .terms-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .term-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 100px; border: 2px solid var(--border);
+    font-size: 0.82rem; font-weight: 600; color: var(--mid);
+    background: white; cursor: default;
+  }
+  .term-pill.available { border-color: rgba(22,163,74,0.4); color: var(--green); background: rgba(22,163,74,0.06); }
+  .term-pill.available::before { content: '●'; font-size: 8px; }
+  .term-pill.pending::before { content: '○'; font-size: 8px; }
+
+  /* ── NO RESULT ── */
+  .no-result { max-width: 860px; margin: 32px auto 0; padding: 0 5%; display: none; }
+  .no-result-box { background: white; border-radius: 16px; padding: 40px; text-align: center; border: 1px solid var(--border); }
+  .no-result-box .ico { font-size: 2.8rem; margin-bottom: 12px; display: block; }
+  .no-result-box h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--navy); margin-bottom: 8px; }
+  .no-result-box p { font-size: 0.875rem; color: var(--mid); }
+
+  /* ── MARKSHEET SECTION ── */
+  .marksheet-section { max-width: 980px; margin: 36px auto 60px; padding: 0 5%; display: none; }
+
+  /* Term Tabs */
+  .term-tabs { display: flex; gap: 6px; margin-bottom: 24px; }
+  .term-tab {
+    padding: 10px 24px; border-radius: 10px; border: 2px solid var(--border);
+    background: white; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.2s;
+  }
+  .term-tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .term-tab.locked { opacity: 0.4; cursor: not-allowed; }
+  .term-tab:hover:not(.active):not(.locked) { border-color: var(--gold); color: var(--gold); }
+
+  /* Marksheet Card */
+  .marksheet-card {
+    background: white; border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08); border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  /* School Header */
+  .ms-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d2a5e 100%);
+    padding: 24px 32px; display: flex; align-items: center; gap: 20px;
+  }
+  .ms-logo { width: 70px; height: 70px; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 18px; color: var(--navy); }
+  .ms-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .ms-school-info { flex: 1; }
+  .ms-school-name { font-family: 'Playfair Display', serif; font-size: clamp(0.95rem,2vw,1.25rem); font-weight: 900; color: white; line-height: 1.2; margin-bottom: 4px; }
+  .ms-school-addr { font-size: 0.75rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+  .ms-school-phone { font-size: 0.8rem; color: var(--gold-l); font-weight: 600; margin-top: 4px; }
+  .ms-report-badge {
+    background: var(--gold); color: white; padding: 8px 20px; border-radius: 8px;
+    font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700;
+    text-align: center; white-space: nowrap;
+  }
+  .ms-report-badge small { display: block; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; opacity: 0.85; }
+
+  /* Student Info */
+  .ms-student { padding: 20px 32px; background: #f9fafb; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .ms-field { }
+  .ms-field-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); margin-bottom: 3px; }
+  .ms-field-val { font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+
+  /* Term Header */
+  .ms-term-header {
+    padding: 14px 32px; background: linear-gradient(to right, rgba(232,117,26,0.1), rgba(232,117,26,0.03));
+    border-bottom: 2px solid var(--gold); display: flex; align-items: center; justify-content: space-between;
+  }
+  .ms-term-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .ms-session { font-size: 0.8rem; color: var(--mid); font-weight: 500; }
+  .ms-fullmarks { font-size: 0.75rem; color: var(--mid); background: rgba(232,117,26,0.1); padding: 4px 12px; border-radius: 100px; border: 1px solid rgba(232,117,26,0.25); }
+
+  /* Marks Table */
+  .ms-table-wrap { padding: 24px 32px 0; }
+  .ms-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .ms-table thead tr { background: var(--navy); }
+  .ms-table thead th { padding: 10px 14px; color: white; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; text-align: left; }
+  .ms-table thead th:last-child { text-align: center; }
+  .ms-table thead th:nth-child(2), .ms-table thead th:nth-child(3) { text-align: center; }
+  .ms-table tbody tr { border-bottom: 1px solid #f3f4f6; transition: background 0.15s; }
+  .ms-table tbody tr:hover { background: rgba(232,117,26,0.03); }
+  .ms-table tbody td { padding: 10px 14px; color: var(--text); }
+  .ms-table tbody td:nth-child(2), .ms-table tbody td:nth-child(3) { text-align: center; font-weight: 600; }
+  .ms-table tbody td:nth-child(4) { text-align: center; }
+  .ms-table tfoot tr { background: linear-gradient(to right, var(--navy), #0d2a5e); }
+  .ms-table tfoot td { padding: 12px 14px; color: white; font-weight: 700; font-size: 0.9rem; }
+  .ms-table tfoot td:nth-child(2) { text-align: center; }
+
+  .mark-ab { color: var(--red); font-weight: 700; font-size: 11px; }
+  .mark-na { color: var(--light); font-size: 11px; }
+  .mark-pass { color: var(--green); font-weight: 600; }
+  .mark-fail { color: var(--red); font-weight: 700; }
+
+  /* Grade badge */
+  .grade-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .grade-aplus { background: rgba(22,163,74,0.15); color: #15803d; }
+  .grade-a     { background: rgba(34,197,94,0.12); color: #16a34a; }
+  .grade-b     { background: rgba(59,130,246,0.12); color: #2563eb; }
+  .grade-c     { background: rgba(234,179,8,0.12);  color: #ca8a04; }
+  .grade-d     { background: rgba(249,115,22,0.12); color: #ea580c; }
+  .grade-f     { background: rgba(220,38,38,0.12);  color: #dc2626; }
+
+  /* Summary Row */
+  .ms-summary { padding: 20px 32px; display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; background: #f9fafb; border-top: 1px solid var(--border); }
+  .ms-sum-box { background: white; border-radius: 12px; padding: 14px 16px; border: 1px solid var(--border); text-align: center; }
+  .ms-sum-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--navy); line-height: 1; }
+  .ms-sum-label { font-size: 10px; color: var(--light); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* Extra Grades Row */
+  .ms-extras { padding: 16px 32px; display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+  .ms-extra { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+  .ms-extra-label { color: var(--mid); font-weight: 500; }
+  .ms-extra-val { font-weight: 700; color: var(--navy); }
+
+  /* Remark */
+  .ms-remark { padding: 14px 32px; background: rgba(232,117,26,0.04); border-top: 1px solid rgba(232,117,26,0.15); display: flex; align-items: flex-start; gap: 10px; }
+  .ms-remark-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); white-space: nowrap; margin-top: 2px; }
+  .ms-remark-text { font-size: 0.875rem; color: var(--navy); font-weight: 600; font-style: italic; }
+
+  /* Footer */
+  .ms-footer { padding: 16px 32px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #fafafa; }
+  .ms-footer-note { font-size: 11px; color: var(--mid); }
+  .ms-footer-note strong { color: var(--navy); }
+  .ms-watermark { font-size: 10px; color: var(--light); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Print Button */
+  .print-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .print-bar h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+  .btn-print {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--navy); color: white; border: none; border-radius: 8px;
+    padding: 10px 22px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-print:hover { background: var(--accent); }
+
+  /* ── PRINT STYLES ── */
+  @media print {
+    nav, .search-panel, .terms-section, .term-tabs, .print-bar, .hero { display: none !important; }
+    body { background: white; }
+    .marksheet-section { margin: 0; padding: 0; display: block !important; }
+    .marksheet-card { box-shadow: none; border: 1px solid #ccc; }
+    .ms-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ms-table thead tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ms-table tfoot tr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px) {
+    .steps { grid-template-columns: 1fr; }
+    .search-row { grid-template-columns: 1fr; }
+    .ms-student { grid-template-columns: 1fr 1fr; }
+    .ms-summary { grid-template-columns: 1fr 1fr; }
+    .ms-header { flex-direction: column; text-align: center; gap: 14px; }
+    .ms-term-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .ms-table-wrap { padding: 16px; overflow-x: auto; }
+    .ms-extras { gap: 16px; }
+    .search-card { padding: 24px 20px; }
+    .ms-student, .ms-summary, .ms-extras, .ms-table-wrap, .ms-remark, .ms-footer, .ms-term-header { padding-left: 16px; padding-right: 16px; }
+  }
+  @media(max-width:480px) {
+    .ms-student { grid-template-columns: 1fr; }
+    .term-tabs { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <div style="width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:900;font-size:13px;color:white;flex-shrink:0">AK</div>
+    <div class="nav-brand-text">AKSD Residential School<span>Deoghar, Jharkhand</span></div>
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="nav-back">← Back to Home</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📊 Academic Results</div>
+  <h1>Student Result Portal</h1>
+  <p>Search your result by roll number or name. Select your class and examination term to view your detailed marksheet.</p>
+</div>
+
+<!-- SEARCH PANEL -->
+<div class="search-panel">
+  <div class="search-card">
+    <h2>🔍 Find Your Result</h2>
+    <div class="steps">
+      <div class="step-group">
+        <div class="step-label"><span class="step-num">1</span> Select Term</div>
+        <select class="step-select" id="selTerm" onchange="onTermChange()">
+          <option value="">— Choose Term —</option>
+          <option value="Term 1">Term 1 (First Terminal)</option>
+          <option value="Term 2">Term 2 (Second Terminal)</option>
+          <option value="Annual">Annual Examination</option>
+        </select>
+      </div>
+      <div class="step-group">
+        <div class="step-label"><span class="step-num">2</span> Select Class</div>
+        <select class="step-select" id="selClass" onchange="onClassChange()" disabled>
+          <option value="">— Choose Class —</option>
+          <option value="Nursery">Nursery</option>
+          <option value="LKG">LKG</option>
+          <option value="UKG">UKG</option>
+          <option value="Class 1">Class 1</option>
+          <option value="Class 2">Class 2</option>
+          <option value="Class 3">Class 3</option>
+          <option value="Class 4">Class 4</option>
+          <option value="Class 5">Class 5</option>
+          <option value="Class 6">Class 6</option>
+          <option value="Class 7">Class 7</option>
+          <option value="Class 8">Class 8</option>
+          <option value="Class 9">Class 9</option>
+          <option value="Class 10">Class 10</option>
+        </select>
+      </div>
+      <div class="step-group">
+        <div class="step-label"><span class="step-num">3</span> Session</div>
+        <input class="step-input step-select" type="text" id="selSession" placeholder="e.g. 2025-26" disabled>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="searchInput" placeholder="Enter Roll Number or Student Name..." disabled
+               onkeydown="if(event.key==='Enter') doSearch()">
+      </div>
+      <button class="btn-search" id="btnSearch" onclick="doSearch()" disabled>Search Result</button>
+    </div>
+    <p class="search-hint">You can search by roll number (e.g. <strong>39</strong>) or by name (e.g. <strong>Himanshu</strong>)</p>
+  </div>
+</div>
+
+<!-- AVAILABLE TERMS -->
+<div class="terms-section">
+  <div class="terms-title">Result Availability</div>
+  <div class="terms-grid" id="termsGrid">
+    <div class="term-pill pending">Term 1 — Loading...</div>
+  </div>
+</div>
+
+<!-- NO RESULT -->
+<div class="no-result" id="noResult">
+  <div class="no-result-box">
+    <span class="ico">🔎</span>
+    <h3>No result found</h3>
+    <p id="noResultMsg">Please check the roll number or name and try again.</p>
+  </div>
+</div>
+
+<!-- MARKSHEET -->
+<div class="marksheet-section" id="marksheetSection">
+  <div class="print-bar">
+    <h3 id="msStudentTitle">Student Marksheet</h3>
+    <button class="btn-print" onclick="window.print()">🖨️ Print / Download PDF</button>
+  </div>
+
+  <!-- Term Tabs (shown when multiple terms available for student) -->
+  <div class="term-tabs" id="termTabs"></div>
+
+  <!-- The marksheet card -->
+  <div class="marksheet-card" id="marksheetCard">
+    <!-- Filled dynamically by JS -->
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs, onSnapshot }
+                          from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyAQQBPc3jnZRVBiWoh9hp2xpYz05DUYPWo",
+  authDomain:        "aksd-school.firebaseapp.com",
+  projectId:         "aksd-school",
+  storageBucket:     "aksd-school.firebasestorage.app",
+  messagingSenderId: "553268887755",
+  appId:             "1:553268887755:web:283e78a7be19d7c2899b4e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── STATE ──
+let availableTerms = []; // [{term, session, className, data:[rows]}]
+let currentStudent = null;
+let currentTermIdx = 0;
+
+// ── LOAD AVAILABLE TERMS from Firestore ──
+async function loadAvailableTerms() {
+  try {
+    const snap = await getDocs(collection(db, 'results'));
+    availableTerms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    updateTermsPills();
+  } catch(e) {
+    console.warn('Could not load results:', e.message);
+  }
+}
+
+function updateTermsPills() {
+  const grid = document.getElementById('termsGrid');
+  const allTerms = ['Term 1', 'Term 2', 'Annual'];
+  // Get unique terms that have data
+  const uploaded = [...new Set(availableTerms.map(r => r.term))];
+  grid.innerHTML = allTerms.map(t => {
+    const has = uploaded.includes(t);
+    return `<div class="term-pill ${has?'available':'pending'}">${t}${has?' — Available':' — Not yet released'}</div>`;
+  }).join('');
+}
+
+// ── TERM CHANGE ──
+window.onTermChange = function() {
+  const term = document.getElementById('selTerm').value;
+  const classEl = document.getElementById('selClass');
+  classEl.disabled = !term;
+  document.getElementById('selSession').disabled = true;
+  document.getElementById('searchInput').disabled = true;
+  document.getElementById('btnSearch').disabled = true;
+  document.getElementById('selClass').value = '';
+  document.getElementById('selSession').value = '';
+  document.getElementById('marksheetSection').style.display = 'none';
+  document.getElementById('noResult').style.display = 'none';
+};
+
+// ── CLASS CHANGE ──
+window.onClassChange = function() {
+  const term      = document.getElementById('selTerm').value;
+  const className = document.getElementById('selClass').value;
+  if(!term || !className) return;
+
+  // Find matching uploaded result
+  const match = availableTerms.find(r => r.term === term && r.className === className);
+  const sessionEl   = document.getElementById('selSession');
+  const searchInput = document.getElementById('searchInput');
+  const btnSearch   = document.getElementById('btnSearch');
+
+  if(match) {
+    sessionEl.value    = match.session || '';
+    sessionEl.disabled = false;
+    searchInput.disabled = false;
+    btnSearch.disabled   = false;
+  } else {
+    sessionEl.value    = '';
+    sessionEl.disabled = true;
+    searchInput.disabled = true;
+    btnSearch.disabled   = true;
+    document.getElementById('noResult').style.display = 'block';
+    document.getElementById('noResultMsg').textContent =
+      `Results for ${className} (${term}) have not been released yet. Please check back later.`;
+    document.getElementById('marksheetSection').style.display = 'none';
+  }
+};
+
+// ── SEARCH ──
+window.doSearch = function() {
+  const term      = document.getElementById('selTerm').value;
+  const className = document.getElementById('selClass').value;
+  const query_str = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  if(!term || !className || !query_str) return;
+
+  // Find the uploaded result for this term+class
+  const resultSet = availableTerms.find(r => r.term === term && r.className === className);
+  if(!resultSet || !resultSet.parsedData) {
+    document.getElementById('noResult').style.display = 'block';
+    document.getElementById('noResultMsg').textContent = 'Results not available. Please try again later.';
+    return;
+  }
+
+  const rows = resultSet.parsedData;
+  // Find student by roll number or name
+  const student = rows.find(row => {
+    const roll = String(row['ROLL NUMBER'] || row['Roll No'] || row['ROLL NO'] || row['Roll Number'] || '').toLowerCase();
+    const name = String(row['NAME'] || row['Name'] || row['Student Name'] || row['STUDENT NAME'] || '').toLowerCase();
+    return roll === query_str || name.includes(query_str) || query_str.includes(roll);
+  });
+
+  if(!student) {
+    document.getElementById('noResult').style.display = 'block';
+    document.getElementById('noResultMsg').textContent = `No student found for "${document.getElementById('searchInput').value}" in ${className}. Check the roll number or spelling.`;
+    document.getElementById('marksheetSection').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('noResult').style.display = 'none';
+  currentStudent = { student, resultSet };
+  renderMarksheet(student, resultSet);
+};
+
+// ── RENDER MARKSHEET ──
+function renderMarksheet(student, resultSet) {
+  const section = document.getElementById('marksheetSection');
+  const card    = document.getElementById('marksheetCard');
+  section.style.display = 'block';
+
+  // Student name for title
+  const name = student['NAME'] || student['Name'] || student['STUDENT NAME'] || student['Student Name'] || 'Student';
+  document.getElementById('msStudentTitle').textContent = name + ' — Marksheet';
+
+  // Figure out which columns are subjects vs fixed fields
+  const fixedCols = ['roll number','roll no','name','student name','father\'s name','father name',
+                     'mother\'s name','mother name','class','section','drawing','writing',
+                     'total','total marks','%','percentage','attendance','remark','remarks','rank'];
+  const headers = Object.keys(student);
+
+  const subjectCols = headers.filter(h => !fixedCols.includes(h.toLowerCase().trim()));
+  const allMarks    = subjectCols.map(sub => {
+    const val = student[sub];
+    return isNaN(val) ? null : Number(val);
+  }).filter(v => v !== null);
+
+  // Auto-calculate highest in class
+  const highestInClass = {};
+  subjectCols.forEach(sub => {
+    const max = Math.max(...resultSet.parsedData
+      .map(r => Number(r[sub]))
+      .filter(v => !isNaN(v) && v > 0));
+    highestInClass[sub] = isFinite(max) ? max : 100;
+  });
+
+  // Get fixed fields (flexible key matching)
+  function getField(row, ...keys) {
+    for(const k of keys) {
+      for(const rk of Object.keys(row)) {
+        if(rk.toLowerCase().trim() === k.toLowerCase()) return row[rk];
+      }
+    }
+    return '';
+  }
+
+  const rollNo     = getField(student, 'roll number', 'roll no', 'Roll No');
+  const fatherName = getField(student, "father's name", 'father name', 'Father Name', 'FATHER\'S NAME');
+  const drawing    = getField(student, 'drawing');
+  const writing    = getField(student, 'writing');
+  const total      = getField(student, 'total', 'total marks');
+  const pct        = getField(student, '%', 'percentage');
+  const attendance = getField(student, 'attendance');
+  const remark     = getField(student, 'remark', 'remarks');
+  const rank       = getField(student, 'rank');
+  const maxMarks   = subjectCols.length * 100;
+  const passMark   = 33;
+
+  // Grade helper
+  function getGrade(marks) {
+    if(isNaN(marks)) return marks;
+    const p = (marks / 100) * 100;
+    if(p >= 91) return 'A+'; if(p >= 76) return 'A'; if(p >= 61) return 'B';
+    if(p >= 45) return 'C'; if(p >= 33) return 'D'; return 'F';
+  }
+  function gradeClass(g) {
+    const map = {'A+':'aplus','A':'a','B':'b','C':'c','D':'d','F':'f'};
+    return 'grade-badge grade-'+(map[g]||'b');
+  }
+  function markDisplay(val) {
+    if(val === 'AB' || val === 'ab') return `<span class="mark-ab">AB</span>`;
+    if(val === 'NA' || val === 'na' || val === '') return `<span class="mark-na">NA</span>`;
+    const n = Number(val);
+    if(isNaN(n)) return `<span class="mark-ab">${val}</span>`;
+    if(n < passMark) return `<span class="mark-fail">${n}</span>`;
+    return `<span class="mark-pass">${n}</span>`;
+  }
+  function pctColor(p) {
+    const n = parseFloat(p);
+    if(isNaN(n)) return 'var(--mid)';
+    if(n >= 75) return 'var(--green)'; if(n >= 50) return 'var(--accent)'; return 'var(--red)';
+  }
+
+  // Subjects table rows
+  const subjectRows = subjectCols.map(sub => {
+    const val     = student[sub];
+    const highest = highestInClass[sub];
+    const grade   = isNaN(Number(val)) ? '' : getGrade(Number(val));
+    return `<tr>
+      <td style="font-weight:600">${sub}</td>
+      <td>${markDisplay(val)}</td>
+      <td style="color:var(--mid)">${highest}</td>
+      <td>${grade ? `<span class="${gradeClass(grade)}">${grade}</span>` : ''}</td>
+    </tr>`;
+  }).join('');
+
+  card.innerHTML = `
+    <!-- School Header -->
+    <div class="ms-header">
+      <div class="ms-logo">AK</div>
+      <div class="ms-school-info">
+        <div class="ms-school-name">Anil Kumar Shakuntala Devi Residential School</div>
+        <div class="ms-school-addr">Shankardham, Chandayan, Mohanpur, Deoghar (JH) – 814157<br>A Unit of Sishupalan Educational & Welfare Society</div>
+        <div class="ms-school-phone">☎ 7903381982 &nbsp;|&nbsp; 7903936449</div>
+      </div>
+      <div class="ms-report-badge">
+        <small>Web Copy</small>
+        REPORT CARD
+        <div style="font-size:11px;font-weight:400;margin-top:4px;opacity:0.85">Session: ${resultSet.session || '—'}</div>
+      </div>
+    </div>
+
+    <!-- Student Info -->
+    <div class="ms-student">
+      <div class="ms-field"><div class="ms-field-label">Student Name</div><div class="ms-field-val">${name}</div></div>
+      <div class="ms-field"><div class="ms-field-label">Father's Name</div><div class="ms-field-val">${fatherName || '—'}</div></div>
+      <div class="ms-field"><div class="ms-field-label">Class & Section</div><div class="ms-field-val">${resultSet.className}${getField(student,'section') ? ' — Section '+getField(student,'section') : ''}</div></div>
+      <div class="ms-field"><div class="ms-field-label">Roll Number</div><div class="ms-field-val">${rollNo || '—'}</div></div>
+      <div class="ms-field"><div class="ms-field-label">Examination</div><div class="ms-field-val">${resultSet.term}</div></div>
+      <div class="ms-field"><div class="ms-field-label">Academic Session</div><div class="ms-field-val">${resultSet.session || '—'}</div></div>
+    </div>
+
+    <!-- Term Header -->
+    <div class="ms-term-header">
+      <div class="ms-term-title">📋 ${resultSet.term} — Marks Statement</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <span class="ms-session">${resultSet.session}</span>
+        <span class="ms-fullmarks">Full Marks: 100 &nbsp;|&nbsp; Passing Marks: ${passMark}</span>
+      </div>
+    </div>
+
+    <!-- Marks Table -->
+    <div class="ms-table-wrap">
+      <table class="ms-table">
+        <thead>
+          <tr>
+            <th style="width:35%">Subject</th>
+            <th>Obtained Marks</th>
+            <th>Highest in Class</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>${subjectRows}</tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL MARKS</td>
+            <td>${total || allMarks.reduce((a,b)=>a+b,0)}</td>
+            <td colspan="2" style="font-size:0.8rem;opacity:0.75">Out of ${maxMarks}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="ms-summary">
+      <div class="ms-sum-box">
+        <div class="ms-sum-val">${total || allMarks.reduce((a,b)=>a+b,0)}</div>
+        <div class="ms-sum-label">Total Marks</div>
+      </div>
+      <div class="ms-sum-box">
+        <div class="ms-sum-val" style="color:${pctColor(pct)}">${pct ? parseFloat(pct).toFixed(2)+'%' : '—'}</div>
+        <div class="ms-sum-label">Percentage</div>
+      </div>
+      <div class="ms-sum-box">
+        <div class="ms-sum-val">${rank || '—'}</div>
+        <div class="ms-sum-label">Class Rank</div>
+      </div>
+      <div class="ms-sum-box">
+        <div class="ms-sum-val" style="font-size:1.1rem">${attendance || '—'}</div>
+        <div class="ms-sum-label">Attendance</div>
+      </div>
+    </div>
+
+    <!-- Drawing, Writing -->
+    <div class="ms-extras">
+      ${drawing ? `<div class="ms-extra"><span class="ms-extra-label">Drawing :</span><span class="ms-extra-val ${gradeClass(drawing)}">&nbsp;${drawing}&nbsp;</span></div>` : ''}
+      ${writing ? `<div class="ms-extra"><span class="ms-extra-label">Writing :</span><span class="ms-extra-val ${gradeClass(writing)}">&nbsp;${writing}&nbsp;</span></div>` : ''}
+    </div>
+
+    <!-- Remark -->
+    ${remark ? `<div class="ms-remark"><span class="ms-remark-label">Remarks :</span><span class="ms-remark-text">${remark}</span></div>` : ''}
+
+    <!-- Footer -->
+    <div class="ms-footer">
+      <div class="ms-footer-note">★ <strong>Full Marks – 100 &nbsp;|&nbsp; Passing Marks – ${passMark}</strong></div>
+      <div class="ms-watermark">Web Copy — AKSD Residential School</div>
+    </div>
+  `;
+
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── PARSE CSV (for uploaded results) ──
+// This runs when results data is fetched from Firestore
+// The admin panel stores raw file as base64; we parse CSV here
+function parseCSV(text) {
+  const lines  = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).map(line => {
+    const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g,''));
+    const row  = {};
+    headers.forEach((h,i) => { row[h] = vals[i] || ''; });
+    return row;
+  }).filter(row => Object.values(row).some(v => v));
+}
+
+// Load results + parse them
+async function init() {
+  try {
+    const snap = await getDocs(collection(db, 'results'));
+    availableTerms = snap.docs.map(d => {
+      const data = { id: d.id, ...d.data() };
+      // Parse CSV/base64 data if present
+      if(data.fileData && data.fileData.startsWith('data:text/csv') || (data.fileData && data.fileName && data.fileName.endsWith('.csv'))) {
+        try {
+          const base64 = data.fileData.split(',')[1];
+          const text   = atob(base64);
+          data.parsedData = parseCSV(text);
+        } catch(e) { data.parsedData = []; }
+      } else if(data.fileData) {
+        // Try parsing as plain base64 CSV
+        try {
+          const base64 = data.fileData.includes(',') ? data.fileData.split(',')[1] : data.fileData;
+          const text   = atob(base64);
+          data.parsedData = parseCSV(text);
+        } catch(e) { data.parsedData = []; }
+      }
+      return data;
+    });
+    updateTermsPills();
+  } catch(e) {
+    console.warn('Firebase error:', e.message);
+    document.getElementById('termsGrid').innerHTML =
+      '<div class="term-pill pending">Results not yet uploaded</div>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

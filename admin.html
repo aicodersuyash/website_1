@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKSD School — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #071a40; --blue:   #0d2a5e; --accent: #1a4fa0;
+    --gold:   #e8751a; --gold-l: #f5a94e; --cream:  #fff8f0;
+    --green:  #16a34a; --red:    #dc2626; --text:   #1a1a1a;
+    --mid:    #4b5563; --light:  #9ca3af; --border: #e5e7eb; --bg: #f8fafc;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* TOP BAR */
+  .topbar { background: var(--navy); border-bottom: 3px solid var(--gold); padding: 0 5%; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { width: 38px; height: 38px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 14px; color: white; }
+  .topbar-name { color: var(--cream); font-size: 14px; font-weight: 600; }
+  .topbar-name span { color: var(--gold-l); font-size: 10px; font-weight: 400; display: block; letter-spacing: 2px; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-email { font-size: 11px; color: rgba(255,255,255,0.45); display: none; align-items: center; gap: 6px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .btn-logout { background: rgba(220,38,38,0.12); border: 1px solid rgba(220,38,38,0.3); color: #fca5a5; padding: 6px 16px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: none; }
+  .btn-logout:hover { background: rgba(220,38,38,0.22); }
+  .btn-visit { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); padding: 6px 16px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+  .btn-visit:hover { background: rgba(255,255,255,0.12); color: white; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 36px 5%; }
+
+  /* LOADING */
+  #loadingScreen { position: fixed; inset: 0; background: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; gap: 16px; }
+  .loading-spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(232,117,26,0.2); border-top-color: var(--gold); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loadingScreen p { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+  /* LOGIN */
+  .login-wrap { min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, #1a3060 100%); }
+  .login-card { background: white; border-radius: 20px; padding: 48px 44px; width: 100%; max-width: 420px; box-shadow: 0 24px 80px rgba(0,0,0,0.35); animation: fadeUp 0.5s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+  .login-logo { width: 72px; height: 72px; background: linear-gradient(135deg, var(--gold), var(--blue)); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
+  .login-card h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; text-align: center; color: var(--navy); margin-bottom: 4px; }
+  .login-card .sub { text-align: center; font-size: 0.85rem; color: var(--light); margin-bottom: 20px; }
+  .security-badge { display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.25); color: var(--green); padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 600; margin: 0 auto 24px; width: fit-content; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--mid); margin-bottom: 7px; }
+  .field-wrap { position: relative; }
+  .field input { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); outline: none; transition: border-color 0.25s, box-shadow 0.25s; background: #fafafa; }
+  .field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,117,26,0.12); background: white; }
+  .eye-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: var(--light); padding: 4px; }
+  .login-error { display: none; background: rgba(220,38,38,0.07); border: 1px solid rgba(220,38,38,0.25); color: var(--red); padding: 10px 14px; border-radius: 8px; font-size: 0.83rem; margin-bottom: 16px; text-align: center; font-weight: 500; }
+  .btn-login { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--gold), #c05a0a); color: white; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(232,117,26,0.35); }
+  .btn-login:hover { transform: translateY(-2px); }
+  .btn-login:disabled { opacity: 0.7; transform: none; cursor: not-allowed; }
+  .forgot-link { display: block; text-align: center; margin-top: 14px; font-size: 0.82rem; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .login-note { font-size: 0.78rem; color: var(--light); text-align: center; margin-top: 14px; line-height: 1.6; }
+
+  /* DASHBOARD */
+  #dashboard { display: none; }
+  .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .dash-header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--navy); }
+  .dash-header p { font-size: 0.875rem; color: var(--mid); margin-top: 2px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-box { background: white; border-radius: 14px; padding: 20px 22px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 14px; }
+  .stat-icon { font-size: 1.8rem; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--navy); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--light); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: white; padding: 6px; border-radius: 12px; border: 1px solid var(--border); width: fit-content; }
+  .tab-btn { padding: 9px 20px; border-radius: 8px; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 7px; }
+  .tab-btn.active { background: var(--navy); color: white; }
+  .tab-btn:hover:not(.active) { background: var(--bg); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CARD */
+  .card { background: white; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; }
+  .card-head { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(to right, rgba(7,26,64,0.03), transparent); }
+  .card-head h3 { font-size: 1rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .card-body { padding: 24px; }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; align-items: start; }
+
+  /* FORM */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .f-field { margin-bottom: 14px; }
+  .f-field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--mid); margin-bottom: 6px; }
+  .f-field input, .f-field select, .f-field textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--text); outline: none; transition: border-color 0.25s, box-shadow 0.25s; background: #fafafa; }
+  .f-field input:focus, .f-field select:focus, .f-field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,117,26,0.1); background: white; }
+  .f-field input[type="file"] { padding: 7px; font-size: 0.82rem; cursor: pointer; }
+  .tag-select { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 14px; }
+  .tag-opt { display: none; }
+  .tag-lbl { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; border-radius: 8px; border: 2px solid var(--border); font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; gap: 4px; color: var(--mid); text-align: center; }
+  .tag-lbl span { font-size: 1.2rem; }
+  .tag-opt:checked + .tag-lbl { border-color: var(--gold); background: rgba(232,117,26,0.07); color: var(--gold); }
+  .btn-post { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--navy), var(--accent)); color: white; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 4px; box-shadow: 0 4px 14px rgba(7,26,64,0.25); }
+  .btn-post:hover { transform: translateY(-1px); }
+  .btn-post:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .post-success { display: none; padding: 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-align: center; margin-top: 10px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .quick-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); margin-bottom: 10px; }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quick-btn { padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: #fafafa; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.2s; text-align: left; display: flex; align-items: center; gap: 7px; }
+  .quick-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(232,117,26,0.04); }
+  .btn-danger { width: 100%; padding: 9px; border-radius: 8px; border: 1.5px solid rgba(220,38,38,0.25); background: rgba(220,38,38,0.04); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--red); cursor: pointer; transition: all 0.2s; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-danger:hover { background: rgba(220,38,38,0.09); border-color: var(--red); }
+
+  /* NOTICE LIST */
+  .notice-list { max-height: 560px; overflow-y: auto; }
+  .notice-list::-webkit-scrollbar { width: 4px; }
+  .notice-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+  .n-item { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: flex-start; transition: background 0.15s; }
+  .n-item:last-child { border-bottom: none; }
+  .n-item:hover { background: rgba(232,117,26,0.03); }
+  .n-tag { padding: 3px 9px; border-radius: 100px; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .t-important { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .t-exam { background: rgba(37,99,235,0.1); color: #2563eb; }
+  .t-event { background: rgba(232,117,26,0.12); color: #c05a0a; }
+  .t-holiday { background: rgba(22,163,74,0.1); color: #16a34a; }
+  .t-general { background: rgba(107,114,128,0.1); color: #6b7280; }
+  .n-body { flex: 1; min-width: 0; }
+  .n-title { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-bottom: 3px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .n-meta { font-size: 0.76rem; color: var(--light); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .n-new { background: var(--red); color: white; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+  .n-attach { color: var(--accent); font-size: 0.76rem; font-weight: 600; text-decoration: none; }
+  .n-del { background: none; border: none; cursor: pointer; color: var(--red); font-size: 13px; padding: 4px 7px; border-radius: 6px; flex-shrink: 0; transition: background 0.2s; opacity: 0.5; }
+  .n-del:hover { background: rgba(220,38,38,0.1); opacity: 1; }
+  .n-empty { padding: 48px 24px; text-align: center; color: var(--light); font-size: 0.88rem; }
+  .n-empty .ico { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+  /* GALLERY */
+  .gallery-upload-area { border: 2px dashed rgba(232,117,26,0.4); border-radius: 14px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.25s; background: rgba(232,117,26,0.02); margin-bottom: 20px; }
+  .gallery-upload-area:hover, .gallery-upload-area.drag { border-color: var(--gold); background: rgba(232,117,26,0.06); }
+  .upload-ico { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+  .gallery-upload-area h4 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .gallery-upload-area p { font-size: 0.82rem; color: var(--light); }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .g-card { border-radius: 10px; overflow: hidden; position: relative; aspect-ratio: 1; background: var(--blue); }
+  .g-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .g-card-del { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.65); color: white; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .g-card:hover .g-card-del { opacity: 1; }
+  .g-empty { padding: 24px; text-align: center; color: var(--light); font-size: 0.85rem; grid-column: 1/-1; }
+
+  /* RESULTS */
+  .results-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .result-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .result-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); }
+  .r-info { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .r-tag { padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(26,79,160,0.1); color: var(--accent); text-transform: uppercase; }
+  .r-del { background: none; border: none; cursor: pointer; color: var(--red); font-size: 13px; opacity: 0.5; transition: opacity 0.2s; padding: 4px; }
+  .r-del:hover { opacity: 1; }
+  .format-box { background: var(--bg); border-radius: 10px; padding: 16px; border: 1px solid var(--border); font-size: 0.82rem; color: var(--mid); line-height: 2; }
+
+  @media(max-width:900px) { .dash-grid { grid-template-columns: 1fr; } .stat-row { grid-template-columns: 1fr 1fr; } .quick-grid { grid-template-columns: 1fr; } .results-panel { grid-template-columns: 1fr; } }
+  @media(max-width:500px) { .login-card { padding: 32px 24px; } .tabs { flex-wrap: wrap; } .gallery-grid { grid-template-columns: repeat(3,1fr); } }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="loading-spinner"></div>
+  <p>Verifying session...</p>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">AK</div>
+    <div class="topbar-name">AKSD Admin Panel<span>Deoghar, Jharkhand</span></div>
+  </div>
+  <div class="topbar-right">
+    <a href="https://web.theaksd.org" target="_blank" class="btn-visit">← Visit Website</a>
+    <span class="topbar-email" id="topEmail"><span class="status-dot"></span><span id="adminEmailLabel"></span></span>
+    <button class="btn-logout" id="btnLogout" onclick="doLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap" style="display:none">
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">🔐</div>
+    <h2>Admin Login</h2>
+    <p class="sub">AKSD Residential School · Admin Panel</p>
+    <div class="security-badge">🔒 Secured by Firebase — credentials never in code</div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="loginEmail" placeholder="admin@school.com" autocomplete="email"
+             onkeydown="if(event.key==='Enter') document.getElementById('loginPass').focus()">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="field-wrap">
+        <input type="password" id="loginPass" placeholder="Enter your password"
+               onkeydown="if(event.key==='Enter') doLogin()">
+        <button class="eye-btn" id="eyeBtn" onclick="toggleEye()">👁️</button>
+      </div>
+    </div>
+    <div class="login-error" id="loginError">❌ <span id="loginErrMsg">Incorrect email or password.</span></div>
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">🔓 Login to Admin Panel</button>
+    <span class="forgot-link" onclick="doForgotPassword()">Forgot password? Reset via email →</span>
+    <p class="login-note">🔒 For AKSD administrators only.<br>Password is stored securely in Google Firebase — never in any file.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none">
+  <div class="container">
+
+    <div class="dash-header">
+      <div>
+        <h1>📋 AKSD Admin Panel</h1>
+        <p id="dashGreet">Welcome back!</p>
+      </div>
+      <a href="https://web.theaksd.org" target="_blank"
+         style="background:var(--navy);color:white;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:0.85rem;font-weight:700">
+        👁️ View Public Site
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-icon">📋</div><div><div class="stat-num" id="statTotal">—</div><div class="stat-label">Notices</div></div></div>
+      <div class="stat-box"><div class="stat-icon">🆕</div><div><div class="stat-num" id="statNew">—</div><div class="stat-label">New (7 days)</div></div></div>
+      <div class="stat-box"><div class="stat-icon">📷</div><div><div class="stat-num" id="statPhotos">—</div><div class="stat-label">Gallery Photos</div></div></div>
+      <div class="stat-box"><div class="stat-icon">📊</div><div><div class="stat-num" id="statResults">—</div><div class="stat-label">Result Sets</div></div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('notices',this)">📢 Notices</button>
+      <button class="tab-btn" onclick="switchTab('gallery',this)">📷 Gallery</button>
+      <button class="tab-btn" onclick="switchTab('results',this)">📊 Results</button>
+    </div>
+
+    <!-- NOTICES TAB -->
+    <div class="tab-panel active" id="tab-notices">
+      <div class="dash-grid">
+        <div>
+          <div class="card">
+            <div class="card-head"><h3>📢 Post New Notice</h3></div>
+            <div class="card-body">
+              <div class="f-field"><label>Notice Title *</label><input type="text" id="nTitle" placeholder="e.g. Exam Schedule – April 2026" maxlength="140"></div>
+              <div class="f-field"><label>Details / Description</label><textarea id="nDesc" rows="2" placeholder="Add more details..." maxlength="300"></textarea></div>
+              <div class="f-field">
+                <label>Category</label>
+                <div class="tag-select">
+                  <input type="radio" name="ntag" id="tgen" value="general" class="tag-opt" checked><label for="tgen" class="tag-lbl"><span>📌</span>General</label>
+                  <input type="radio" name="ntag" id="texam" value="exam" class="tag-opt"><label for="texam" class="tag-lbl"><span>📝</span>Exam</label>
+                  <input type="radio" name="ntag" id="tevt" value="event" class="tag-opt"><label for="tevt" class="tag-lbl"><span>🎉</span>Event</label>
+                  <input type="radio" name="ntag" id="thol" value="holiday" class="tag-opt"><label for="thol" class="tag-lbl"><span>🎊</span>Holiday</label>
+                  <input type="radio" name="ntag" id="timp" value="important" class="tag-opt"><label for="timp" class="tag-lbl"><span>🔴</span>Important</label>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="f-field"><label>Date</label><input type="date" id="nDate"></div>
+                <div class="f-field"><label>Attach File (PDF/Image)</label><input type="file" id="nFile" accept=".pdf,image/*"></div>
+              </div>
+              <button class="btn-post" id="postBtn" onclick="postNotice()">📢 Post Notice to Website</button>
+              <div class="post-success" id="postSuccess"></div>
+              <hr class="divider">
+              <div class="quick-label">⚡ Quick Templates</div>
+              <div class="quick-grid">
+                <button class="quick-btn" onclick="qPost('Admissions open for Session 2026–27. Contact school office.','important')">🔴 Admissions Open</button>
+                <button class="quick-btn" onclick="qPost('School holiday declared. Classes resume next working day.','holiday')">🎊 School Holiday</button>
+                <button class="quick-btn" onclick="qPost('Parent-Teacher Meeting this Saturday at 10:00 AM.','event')">👨‍👩‍👧 PTM Meeting</button>
+                <button class="quick-btn" onclick="qPost('Unit tests scheduled next week. Prepare all subjects.','exam')">📝 Unit Test</button>
+                <button class="quick-btn" onclick="qPost('Annual Sports Day this Friday. Report in sports dress by 8:00 AM.','event')">⚽ Sports Day</button>
+                <button class="quick-btn" onclick="qPost('Republic Day on 26th January. All students attend in school uniform.','event')">🇮🇳 Republic Day</button>
+              </div>
+              <button class="btn-danger" onclick="clearAllNotices()">🗑️ Clear All Notices</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="position:sticky;top:80px">
+          <div class="card-head">
+            <h3>📋 Live Notices <span style="font-size:0.78rem;font-weight:400;color:var(--light)" id="liveCount"></span></h3>
+            <span style="font-size:0.78rem;color:var(--green);font-weight:600">● Live on website</span>
+          </div>
+          <div class="notice-list" id="nList"><div class="n-empty"><span class="ico">⏳</span>Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY TAB -->
+    <div class="tab-panel" id="tab-gallery">
+      <div class="dash-grid">
+        <div>
+          <div class="card">
+            <div class="card-head"><h3>📷 Upload Photos</h3><span style="font-size:0.78rem;color:var(--light)" id="photoCount">0 photos</span></div>
+            <div class="card-body">
+              <label for="galInput">
+                <div class="gallery-upload-area" id="dropZone">
+                  <span class="upload-ico">📁</span>
+                  <h4>Drop photos here or click to upload</h4>
+                  <p>JPG, PNG, WEBP · Multiple files at once</p>
+                </div>
+              </label>
+              <input type="file" id="galInput" accept="image/*" multiple style="display:none" onchange="uploadPhotos(event)">
+              <button class="btn-danger" onclick="clearGallery()">🗑️ Clear All Photos</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>🖼️ Gallery Preview</h3></div>
+          <div class="card-body"><div class="gallery-grid" id="galGrid"><div class="g-empty">No photos uploaded yet.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div class="tab-panel" id="tab-results">
+      <div class="card">
+        <div class="card-head"><h3>📊 Upload Student Results</h3></div>
+        <div class="card-body">
+          <p style="font-size:0.85rem;color:var(--mid);margin-bottom:20px;line-height:1.6">Upload your Excel file with student results. Once uploaded, students can search by roll number or name on the Results page.</p>
+          <div class="results-panel">
+            <div>
+              <div class="f-field"><label>Class</label>
+                <select id="rClass">
+                  <option value="">Select Class</option>
+                  <option>Nursery</option><option>LKG</option><option>UKG</option>
+                  <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+                  <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+                  <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+                </select>
+              </div>
+              <div class="f-field"><label>Term / Examination</label>
+                <select id="rTerm">
+                  <option value="">Select Term</option>
+                  <option value="Term 1">Term 1 (First Term)</option>
+                  <option value="Term 2">Term 2 (Second Term)</option>
+                  <option value="Annual">Annual / Final Exam</option>
+                </select>
+              </div>
+              <div class="f-field"><label>Session (Academic Year)</label><input type="text" id="rSession" placeholder="e.g. 2025-26"></div>
+              <div class="f-field"><label>Excel / CSV File</label><input type="file" id="rFile" accept=".xlsx,.xls,.csv"></div>
+              <button class="btn-post" onclick="uploadResults()">📊 Upload Results to Website</button>
+              <div class="post-success" id="resultSuccess"></div>
+            </div>
+            <div>
+              <p style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:10px">📋 Expected Excel Columns</p>
+              <div class="format-box">
+                <strong style="color:var(--navy)">Required columns in your Excel:</strong><br>
+                Roll No · Student Name · Father's Name · Mother's Name<br>
+                [Subject 1] · [Subject 2] · ... (all subjects)<br>
+                Total Marks · Max Marks<br><br>
+                <strong style="color:var(--gold)">💡 Tip:</strong> Share your marksheet template and I'll customise this exactly for your school.
+              </div>
+            </div>
+          </div>
+          <hr class="divider">
+          <p style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:12px">Uploaded Result Sets</p>
+          <div class="result-list" id="resultList"><div style="text-align:center;padding:20px;color:var(--light);font-size:0.85rem">No results uploaded yet.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail }
+                            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, getDocs,
+         doc, query, orderBy, onSnapshot, serverTimestamp, writeBatch }
+                            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyAQQBPc3jnZRVBiWoh9hp2xpYz05DUYPWo",
+  authDomain:        "aksd-school.firebaseapp.com",
+  projectId:         "aksd-school",
+  storageBucket:     "aksd-school.firebasestorage.app",
+  messagingSenderId: "553268887755",
+  appId:             "1:553268887755:web:283e78a7be19d7c2899b4e"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+// ── HELPERS ──
+const TAG_CFG = {
+  important:{label:'Important',cls:'t-important'}, exam:{label:'Exam',cls:'t-exam'},
+  event:{label:'Event',cls:'t-event'}, holiday:{label:'Holiday',cls:'t-holiday'}, general:{label:'General',cls:'t-general'}
+};
+function fmtDate(s) { if(!s) return ''; return new Date(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+function isNew7(s) { return s && (new Date()-new Date(s)) < 7*864e5; }
+function esc(s) { if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function setStatus(id, msg, ok=true) {
+  const s = document.getElementById(id);
+  s.textContent = (ok?'✅ ':'❌ ') + msg;
+  s.style.cssText = ok
+    ? 'background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.3);color:var(--green)'
+    : 'background:rgba(220,38,38,0.07);border:1px solid rgba(220,38,38,0.25);color:var(--red)';
+  s.style.display = 'block';
+  setTimeout(()=>s.style.display='none', 4000);
+}
+function readB64(file) { return new Promise((r,j)=>{ const fr=new FileReader(); fr.onload=e=>r(e.target.result); fr.onerror=j; fr.readAsDataURL(file); }); }
+
+// ══ AUTH ══
+onAuthStateChanged(auth, user => {
+  document.getElementById('loadingScreen').style.display = 'none';
+  if(user) {
+    document.getElementById('loginWrap').style.display  = 'none';
+    document.getElementById('dashboard').style.display  = 'block';
+    document.getElementById('topEmail').style.display   = 'flex';
+    document.getElementById('btnLogout').style.display  = 'inline-block';
+    document.getElementById('adminEmailLabel').textContent = user.email;
+    const now = new Date();
+    document.getElementById('dashGreet').textContent =
+      `Welcome back! ${now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;
+    document.getElementById('nDate').value = now.toISOString().split('T')[0];
+    initNotices(); initGallery(); initResults();
+  } else {
+    document.getElementById('loginWrap').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('topEmail').style.display  = 'none';
+    document.getElementById('btnLogout').style.display = 'none';
+  }
+});
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginError');
+  err.style.display = 'none';
+  if(!email||!pass){ document.getElementById('loginErrMsg').textContent='Enter email and password.'; err.style.display='block'; return; }
+  btn.textContent='⏳ Logging in...'; btn.disabled=true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    const msgs = { 'auth/too-many-requests':'Too many attempts. Try later.', 'auth/user-not-found':'No account with this email.', 'auth/wrong-password':'Incorrect password.', 'auth/invalid-email':'Invalid email address.', 'auth/invalid-credential':'Incorrect email or password.' };
+    document.getElementById('loginErrMsg').textContent = msgs[e.code] || 'Login failed. Try again.';
+    err.style.display='block';
+    const card=document.getElementById('loginCard'); card.style.animation='none';
+    setTimeout(()=>{ card.style.animation='shake 0.4s ease'; },10);
+  }
+  btn.textContent='🔓 Login to Admin Panel'; btn.disabled=false;
+}
+async function doLogout() { if(!confirm('Logout?')) return; await signOut(auth); }
+async function doForgotPassword() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if(!email){ alert('Enter your email first.'); return; }
+  try { await sendPasswordResetEmail(auth,email); alert(`✅ Reset email sent to ${email}.`); }
+  catch(e){ alert('❌ Could not send reset email. Check the address.'); }
+}
+function toggleEye() { const p=document.getElementById('loginPass'),b=document.getElementById('eyeBtn'); p.type=p.type==='password'?'text':'password'; b.textContent=p.type==='password'?'👁️':'🙈'; }
+function switchTab(name,btn) { document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); document.getElementById('tab-'+name).classList.add('active'); btn.classList.add('active'); }
+
+// ══ NOTICES ══
+function initNotices() {
+  const list=document.getElementById('nList');
+  onSnapshot(query(collection(db,'notices'),orderBy('createdAt','desc')), snap=>{
+    const arr=snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('statTotal').textContent=arr.length;
+    document.getElementById('statNew').textContent=arr.filter(n=>isNew7(n.date)).length;
+    document.getElementById('liveCount').textContent=arr.length?`(${arr.length})`:'';
+    list.innerHTML=!arr.length
+      ?'<div class="n-empty"><span class="ico">📋</span>No notices yet.</div>'
+      :arr.map(n=>{
+        const cfg=TAG_CFG[n.tag]||TAG_CFG.general;
+        const att=n.fileUrl?`<a class="n-attach" href="${esc(n.fileUrl)}" target="_blank">📎 ${esc(n.fileName||'File')}</a>`:'';
+        return`<div class="n-item" id="ni-${n.id}"><span class="n-tag ${cfg.cls}">${cfg.label}</span><div class="n-body"><div class="n-title">${esc(n.title)}</div>${n.desc?`<div style="font-size:0.78rem;color:var(--mid);margin:3px 0 5px;line-height:1.5">${esc(n.desc)}</div>`:''}<div class="n-meta">${n.date?`<span>📅 ${fmtDate(n.date)}</span>`:''} ${isNew7(n.date)?'<span class="n-new">NEW</span>':''} ${att}</div></div><button class="n-del" onclick="window._delN('${n.id}')">🗑️</button></div>`;
+      }).join('');
+  });
+}
+async function postNotice() {
+  const titleEl=document.getElementById('nTitle'), title=titleEl.value.trim();
+  if(!title){titleEl.style.borderColor='var(--red)';titleEl.focus();return;} titleEl.style.borderColor='';
+  const desc=document.getElementById('nDesc').value.trim(), tag=document.querySelector('input[name="ntag"]:checked').value, date=document.getElementById('nDate').value, file=document.getElementById('nFile').files[0];
+  const btn=document.getElementById('postBtn'); btn.textContent='⏳ Posting...'; btn.disabled=true;
+  try {
+    let fileUrl='',fileName=''; if(file){fileUrl=await readB64(file);fileName=file.name;}
+    await addDoc(collection(db,'notices'),{title,desc,tag,date,fileUrl,fileName,isNew:true,createdAt:serverTimestamp()});
+    document.getElementById('nTitle').value=''; document.getElementById('nDesc').value=''; document.getElementById('nFile').value=''; document.getElementById('tgen').checked=true;
+    setStatus('postSuccess','Notice posted! Live on website now.');
+  }catch(e){setStatus('postSuccess','Failed: '+e.message,false);}
+  btn.textContent='📢 Post Notice to Website'; btn.disabled=false;
+}
+async function qPost(title,tag) { try{await addDoc(collection(db,'notices'),{title,desc:'',tag,date:new Date().toISOString().split('T')[0],fileUrl:'',fileName:'',isNew:true,createdAt:serverTimestamp()});setStatus('postSuccess','Quick notice posted!');}catch(e){setStatus('postSuccess','Failed.',false);} }
+async function delNotice(id) { try{await deleteDoc(doc(db,'notices',id));}catch(e){setStatus('postSuccess','Delete failed.',false);} }
+async function clearAllNotices() { if(!confirm('Delete ALL notices?')) return; try{const s=await getDocs(collection(db,'notices'));const b=writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));await b.commit();setStatus('postSuccess','All cleared.');}catch(e){setStatus('postSuccess','Failed.',false);} }
+
+// ══ GALLERY ══
+function initGallery() {
+  const grid=document.getElementById('galGrid');
+  onSnapshot(query(collection(db,'gallery'),orderBy('uploadedAt','desc')),snap=>{
+    const arr=snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('statPhotos').textContent=arr.length;
+    document.getElementById('photoCount').textContent=arr.length+' photo'+(arr.length!==1?'s':'');
+    grid.innerHTML=!arr.length?'<div class="g-empty">No photos yet.</div>'
+      :arr.map(img=>`<div class="g-card"><img src="${esc(img.src)}" alt="${esc(img.name)}" loading="lazy"><button class="g-card-del" onclick="window._delP('${img.id}')">✕</button></div>`).join('');
+  });
+}
+async function uploadPhotos(e) {
+  const files=Array.from(e.target.files); if(!files.length) return;
+  document.getElementById('photoCount').textContent='Uploading...';
+  try{ for(const f of files){ const src=await readB64(f); await addDoc(collection(db,'gallery'),{src,name:f.name.replace(/\.[^.]+$/,''),uploadedAt:serverTimestamp()}); } setStatus('postSuccess',`${files.length} photo(s) uploaded!`); }
+  catch(e){ setStatus('postSuccess','Upload failed.',false); }
+  e.target.value='';
+}
+async function delPhoto(id){ try{await deleteDoc(doc(db,'gallery',id));}catch(e){setStatus('postSuccess','Delete failed.',false);} }
+async function clearGallery(){ if(!confirm('Remove all photos?')) return; try{const s=await getDocs(collection(db,'gallery'));const b=writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));await b.commit();setStatus('postSuccess','Gallery cleared.');}catch(e){setStatus('postSuccess','Failed.',false);} }
+const dz=document.getElementById('dropZone');
+if(dz){ dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');}); dz.addEventListener('dragleave',()=>dz.classList.remove('drag')); dz.addEventListener('drop',async e=>{ e.preventDefault();dz.classList.remove('drag'); const files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')); if(!files.length) return; try{for(const f of files){const src=await readB64(f);await addDoc(collection(db,'gallery'),{src,name:f.name.replace(/\.[^.]+$/,''),uploadedAt:serverTimestamp()});}setStatus('postSuccess',`${files.length} photo(s) uploaded!`);}catch(e){setStatus('postSuccess','Failed.',false);} }); }
+
+// ══ RESULTS ══
+function initResults() {
+  const list=document.getElementById('resultList');
+  onSnapshot(query(collection(db,'results'),orderBy('uploadedAt','desc')),snap=>{
+    const arr=snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('statResults').textContent=arr.length;
+    list.innerHTML=!arr.length
+      ?'<div style="text-align:center;padding:20px;color:var(--light);font-size:0.85rem">No results uploaded yet.</div>'
+      :arr.map(r=>`<div class="result-item"><div class="r-info"><span class="r-tag">${esc(r.term)}</span><strong style="color:var(--navy)">${esc(r.className)}</strong><span style="color:var(--mid);font-size:0.82rem">${esc(r.session)} · ${r.fileName}</span></div><button class="r-del" onclick="window._delR('${r.id}')">🗑️</button></div>`).join('');
+  });
+}
+async function uploadResults() {
+  const cls     = document.getElementById('rClass').value;
+  const term    = document.getElementById('rTerm').value;
+  const session = document.getElementById('rSession').value.trim();
+  const file    = document.getElementById('rFile').files[0];
+  if(!cls||!term||!session||!file){setStatus('resultSuccess','Fill all fields and select a file.',false);return;}
+
+  const btn = document.querySelector('#tab-results .btn-post');
+  btn.textContent='⏳ Parsing Excel...'; btn.disabled=true;
+
+  try {
+    // Load SheetJS dynamically
+    if(!window.XLSX) {
+      await new Promise((res,rej)=>{
+        const s=document.createElement('script');
+        s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+        s.onload=res; s.onerror=rej; document.head.appendChild(s);
+      });
+    }
+
+    // Read the file as ArrayBuffer
+    const buffer = await file.arrayBuffer();
+    const wb     = XLSX.read(buffer, { type:'array' });
+
+    // Try to find the sheet matching the class name
+    // Sheet names: Nur, LKG, UKG, Class 1 ... Class 10
+    const sheetMap = {
+      'Nursery':'Nur','LKG':'LKG','UKG':'UKG',
+      'Class 1':'Class 1','Class 2':'Class 2','Class 3':'Class 3',
+      'Class 4':'Class 4','Class 5':'Class 5','Class 6':'Class 6',
+      'Class 7':'Class 7','Class 8':'Class 8','Class 9':'Class 9','Class 10':'Class 10'
+    };
+    const sheetName = sheetMap[cls] || cls;
+    const ws = wb.Sheets[sheetName] || wb.Sheets[wb.SheetNames[0]];
+    if(!ws) { setStatus('resultSuccess',`Sheet "${sheetName}" not found in Excel. Found: ${wb.SheetNames.join(', ')}`,false); btn.textContent='📊 Upload Results to Website'; btn.disabled=false; return; }
+
+    // Parse to JSON — first row = headers
+    const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
+    if(!rows.length){ setStatus('resultSuccess','No data found in sheet.',false); btn.textContent='📊 Upload Results to Website'; btn.disabled=false; return; }
+
+    // Check for existing result with same class+term — delete old one first
+    const existingSnap = await getDocs(collection(db,'results'));
+    const existing = existingSnap.docs.find(d => d.data().className===cls && d.data().term===term && d.data().session===session);
+    if(existing) {
+      if(!confirm(`Results for ${cls} (${term}, ${session}) already exist. Replace them?`)) {
+        btn.textContent='📊 Upload Results to Website'; btn.disabled=false; return;
+      }
+      await deleteDoc(doc(db,'results',existing.id));
+    }
+
+    btn.textContent='⏳ Saving to Firebase...';
+    // Store parsed JSON data directly — no file needed
+    await addDoc(collection(db,'results'),{
+      className: cls, term, session,
+      fileName:  file.name,
+      parsedData: rows,
+      studentCount: rows.length,
+      uploadedAt: serverTimestamp()
+    });
+
+    document.getElementById('rClass').value='';
+    document.getElementById('rTerm').value='';
+    document.getElementById('rSession').value='';
+    document.getElementById('rFile').value='';
+    setStatus('resultSuccess',`✅ ${rows.length} students uploaded for ${cls} (${term})! Live on results page now.`);
+  } catch(e) {
+    setStatus('resultSuccess','Upload failed: '+e.message, false);
+  }
+  btn.textContent='📊 Upload Results to Website'; btn.disabled=false;
+}
+async function delResult(id){ if(!confirm('Delete this result set?')) return; try{await deleteDoc(doc(db,'results',id));}catch(e){setStatus('resultSuccess','Delete failed.',false);} }
+
+// ── EXPOSE GLOBALS ──
+window.doLogin=doLogin; window.doLogout=doLogout; window.doForgotPassword=doForgotPassword;
+window.toggleEye=toggleEye; window.switchTab=switchTab;
+window.postNotice=postNotice; window.qPost=qPost; window.clearAllNotices=clearAllNotices;
+window.uploadPhotos=uploadPhotos; window.clearGallery=clearGallery;
+window.uploadResults=uploadResults;
+window._delN=delNotice; window._delP=delPhoto; window._delR=delResult;
+</script>
+</body>
+</html>
